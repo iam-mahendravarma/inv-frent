@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Invoice Intelligence (Next.js)
 
-## Getting Started
+Upload invoice **PDFs** and **images**, extract structured fields (invoice number, company, customer, HSN, GSTIN, totals), store them in a table, and query the data through an in-app chatbot.
 
-First, run the development server:
+## Features
+
+- **Upload** — Separate buttons for PDF and image import (JPEG, PNG, WebP, GIF)
+- **Extraction** — PDF text via `pdf-parse`; images via `tesseract.js` OCR, then regex parsing for common GST invoice fields
+- **Table** — Sortable-style grid with expandable row details and line items
+- **Chatbot** — Natural-language lookup by invoice number, company, customer, HSN code, totals, and more
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | Purpose |
+|------|---------|
+| `src/app/api/invoices` | `GET` list / `POST` upload & extract |
+| `src/app/api/chat` | `POST` chat queries against stored invoices |
+| `src/lib/extract-invoice.ts` | Parse text into invoice fields |
+| `src/lib/extract-file.ts` | PDF + image OCR pipeline |
+| `src/lib/chat.ts` | Query matching & responses |
+| `data/invoices.json` | Persisted extracted records |
+| `data/uploads/` | Raw uploaded files (gitignored) |
 
-## Learn More
+## Improving extraction accuracy
 
-To learn more about Next.js, take a look at the following resources:
+Regex parsing works best on clear, text-based PDFs. For production:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Replace or augment OCR with **Google Document AI**, **AWS Textract**, or **Azure Form Recognizer**
+- Add an LLM step to normalize messy OCR into JSON
+- Tune patterns in `src/lib/extract-invoice.ts` for your invoice templates
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech stack
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js (App Router), TypeScript, Tailwind CSS
+- `pdf-parse`, `tesseract.js`, file-based JSON store

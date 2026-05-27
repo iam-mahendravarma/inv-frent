@@ -1,0 +1,14 @@
+---
+description: Next.js 16 — read framework docs before changing app code
+globs: src/**/*
+alwaysApply: false
+---
+
+# Next.js in this repo
+
+This is **not** the Next.js version from older training data. Before changing routes, config, or data fetching:
+
+1. Read the relevant guide in `node_modules/next/dist/docs/`
+2. Heed deprecation notices in that tree
+
+API integration rules live in `AGENTS.md` and `.cursor/rules/inv-backend-api.mdc`.

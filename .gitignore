@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# uploaded invoice files (extracted data stays in invoices.json)
+/data/uploads/

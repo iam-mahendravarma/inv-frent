@@ -1,0 +1,60 @@
+---
+description: inv-backend API contract for inv-frent (AGENTS.md + FRONTEND_CURSOR.md)
+alwaysApply: true
+---
+
+# inv-frent ↔ inv-backend
+
+Follow **AGENTS.md** in this repo. Full brief (when both repos are present): `../inv-backend/docs/FRONTEND_CURSOR.md`.
+
+## Environment & paths
+
+- `NEXT_PUBLIC_API_BASE=http://localhost:5002`
+- Endpoints: `src/URL.js`
+- Types: `src/types/invoice.ts` (camelCase only — never snake_case)
+- Display: `src/lib/invoice-display.ts`
+- Extraction UX: `src/lib/invoice-extraction.ts`
+
+## Endpoints
+
+| Method | Path | Response |
+|--------|------|----------|
+| GET | `/api/invoices` or `/invoices` | `{ invoices }` |
+| POST | `/invoices` or `/invoices/upload` | `{ invoice }` **201** — not `/api/invoices` |
+| GET | `/invoices/:id` | `{ invoice }` |
+| POST | `/api/chat` | `{ message }` → `{ reply }` |
+| GET | `/health` | OCR flags in dev |
+
+Errors: `{ error: string }` (400, 409, 413, 500).
+
+## Upload
+
+- `multipart/form-data`, field **`file`**
+- PDF, JPEG, PNG, WebP, GIF — max 15 MB — no CSV
+- Re-upload creates a new record (no in-place update)
+
+## Table columns
+
+| UI | API field | Avoid |
+|----|-----------|-------|
+| Invoice # | `invoiceNumber` | `fileName`, `"INVOICE"` |
+| Company | `companyName` | `gstin`, `rawText` |
+| Customer | `customerName` | — |
+| Date | `invoiceDate` | — |
+| HSN | `hsnCodes[]` | first code only |
+| Total | `totalAmount` | use `—` when missing |
+
+## Extraction
+
+HTTP **201** always returns an `invoice`; check populated fields and `rawText` (OCR/Tesseract/Poppler hints = partial failure).
+
+## Next.js rewrites
+
+If proxying, upload destination must be backend **`/invoices`**, not `/api/invoices`.
+
+## Do not
+
+1. Rename API fields
+2. `POST` uploads to `/api/invoices`
+3. Treat 201 alone as fully extracted
+4. Implement CSV upload
